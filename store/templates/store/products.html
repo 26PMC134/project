@@ -1,0 +1,225 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}
+  {% if search_query %}
+    Search Results for "{{ search_query }}" – iCaseHub
+  {% elif selected_category %}
+    {{ selected_category.name }} – Apple iPhone Cases
+  {% elif selected_model %}
+    Cases for {{ selected_model.name }} – iCaseHub
+  {% elif selected_series %}
+    Cases for {{ selected_series }} – iCaseHub
+  {% else %}
+    All Apple iPhone Cases – iCaseHub
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 36px;">
+  <!-- Breadcrumb & Header -->
+  <div style="margin-bottom: 24px;">
+    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">
+      <a href="{% url 'store:home' %}">Home</a> &rsaquo;
+      <a href="{% url 'store:products' %}">iPhone Cases</a>
+      {% if selected_category %} &rsaquo; <span>{{ selected_category.name }}</span>{% endif %}
+      {% if selected_model %} &rsaquo; <span>{{ selected_model.name }}</span>{% endif %}
+      {% if selected_series %} &rsaquo; <span>{{ selected_series }}</span>{% endif %}
+    </div>
+
+    <div class="catalog-header">
+      <div>
+        <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--dark);">
+          {% if search_query %}
+            Search Results for <span style="color: var(--primary);">"{{ search_query }}"</span>
+          {% elif selected_category %}
+            {{ selected_category.name }}
+          {% elif selected_model %}
+            Cases for {{ selected_model.name }}
+          {% elif selected_series %}
+            Cases for {{ selected_series }}
+          {% else %}
+            All Apple iPhone Cases
+          {% endif %}
+        </h1>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 4px;">
+          Showing <strong>{{ total_count }}</strong> premium case{{ total_count|pluralize }} engineered for Apple iPhone
+        </p>
+      </div>
+
+      <!-- Quick Sorting Dropdown -->
+      <form method="GET" action="{% url 'store:products' %}" id="sortForm" style="display: flex; align-items: center; gap: 10px;">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">{% endif %}
+        {% if selected_model %}<input type="hidden" name="model" value="{{ selected_model.id }}">{% endif %}
+        {% if selected_series %}<input type="hidden" name="series" value="{{ selected_series }}">{% endif %}
+        {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+        
+        <label for="sortSelect" style="font-size: 0.88rem; font-weight: 600; color: var(--text-muted); white-space: nowrap;">Sort by:</label>
+        <select name="sort" id="sortSelect" class="form-control" style="width: auto; padding: 8px 14px;" onchange="document.getElementById('sortForm').submit();">
+          <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+          <option value="price_low" {% if selected_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_high" {% if selected_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+          <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>Highest Rated</option>
+        </select>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Catalog Grid Layout with Filter Sidebar -->
+  <div class="catalog-layout">
+    <!-- Sidebar Filters -->
+    <aside class="filter-sidebar">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h3 style="font-size: 1.1rem; font-weight: 700;">Filters</h3>
+        <a href="{% url 'store:products' %}" style="font-size: 0.8rem; color: var(--primary); font-weight: 600;">Clear All</a>
+      </div>
+
+      <form method="GET" action="{% url 'store:products' %}">
+        {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+        {% if selected_series %}<input type="hidden" name="series" value="{{ selected_series }}">{% endif %}
+        
+        <!-- Category Filter -->
+        <div class="filter-group">
+          <h4 class="filter-title">Case Style / Category</h4>
+          <ul class="filter-options-list">
+            <li>
+              <label class="filter-label">
+                <input type="radio" name="category" value="" {% if not selected_category %}checked{% endif %} onchange="this.form.submit();">
+                <span>All Categories</span>
+              </label>
+            </li>
+            {% for cat in categories %}
+              <li>
+                <label class="filter-label">
+                  <input type="radio" name="category" value="{{ cat.slug }}" {% if selected_category.slug == cat.slug %}checked{% endif %} onchange="this.form.submit();">
+                  <span>{{ cat.name }}</span>
+                </label>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <!-- iPhone Model Filter -->
+        <div class="filter-group">
+          <h4 class="filter-title">Compatible iPhone Model</h4>
+          <select name="model" class="form-control" onchange="this.form.submit();">
+            <option value="">All iPhone Models</option>
+            {% for m in iphone_models %}
+              <option value="{{ m.id }}" {% if selected_model.id == m.id %}selected{% endif %}>
+                {{ m.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Price Range Filter -->
+        <div class="filter-group">
+          <h4 class="filter-title">Price Range (₹)</h4>
+          <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <input type="number" name="min_price" class="form-control" placeholder="Min" value="{{ min_price }}" min="0" step="50">
+            <input type="number" name="max_price" class="form-control" placeholder="Max" value="{{ max_price }}" min="0" step="50">
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm btn-block">Apply Filter</button>
+        </div>
+      </form>
+    </aside>
+
+    <!-- Product Cards Grid -->
+    <main>
+      {% if products %}
+        <div class="products-grid catalog-products-grid">
+          {% for product in products %}
+            <div class="product-card">
+              <!-- Badges -->
+              <div class="product-badge-wrap">
+                {% if product.discount_percentage > 0 %}
+                  <span class="badge-discount">{{ product.discount_percentage }}% OFF</span>
+                {% endif %}
+                {% if product.is_featured %}
+                  <span class="badge-featured">Featured</span>
+                {% endif %}
+              </div>
+
+              <!-- Wishlist Toggle -->
+              {% if user.is_authenticated %}
+                <form action="{% url 'store:wishlist_toggle' product.id %}" method="POST" style="margin: 0;">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="product-wishlist-btn" title="Save to Wishlist">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                  </button>
+                </form>
+              {% else %}
+                <a href="{% url 'store:login' %}?next={{ request.get_full_path }}" class="product-wishlist-btn" title="Sign in to save">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                </a>
+              {% endif %}
+
+              <!-- Thumbnail Image -->
+              <a href="{% url 'store:product_detail' product.slug %}" class="product-thumb">
+                {% if product.image %}
+                  <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                {% else %}
+                  <div style="color: var(--text-muted);">No Image</div>
+                {% endif %}
+              </a>
+
+              <!-- Card Details -->
+              <div class="product-content">
+                <span class="product-category-tag">{{ product.category.name }}</span>
+                <h3 class="product-name">
+                  <a href="{% url 'store:product_detail' product.slug %}">{{ product.name }}</a>
+                </h3>
+                <div class="product-model-compat">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="2" width="14" height="20" rx="3"></rect></svg>
+                  <span>{{ product.iphone_model.name }}</span>
+                </div>
+
+                <div class="product-pricing">
+                  <span class="price-current">₹{{ product.final_price }}</span>
+                  {% if product.discount_price and product.discount_price < product.price %}
+                    <span class="price-original">₹{{ product.price }}</span>
+                  {% endif %}
+                </div>
+
+                <div class="product-card-actions">
+                  <form action="{% url 'store:cart_add' product.id %}" method="POST" style="margin: 0;">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="1">
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-primary btn-sm btn-block" {% if not product.is_in_stock %}disabled{% endif %}>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                      {% if product.is_in_stock %}Add to Cart{% else %}Out of Stock{% endif %}
+                    </button>
+                  </form>
+                  <a href="{% url 'store:product_detail' product.slug %}" class="btn btn-outline btn-sm" title="View details">
+                    Details
+                  </a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <!-- Empty Results State -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 60px 20px; text-align: center;">
+          <div style="width: 64px; height: 64px; border-radius: var(--radius-pill); background: var(--bg-subtle); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; color: var(--text-muted);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </div>
+          <h3 style="font-size: 1.3rem; margin-bottom: 8px;">No iPhone Cases Found</h3>
+          <p style="color: var(--text-muted); max-width: 420px; margin: 0 auto 24px;">
+            We couldn't find any cases matching your current filter criteria. Try resetting your filters or searching for another iPhone model.
+          </p>
+          <a href="{% url 'store:products' %}" class="btn btn-primary">
+            Reset Filters & View All
+          </a>
+        </div>
+      {% endif %}
+    </main>
+  </div>
+</div>
+{% endblock %}

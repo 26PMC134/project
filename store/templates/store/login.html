@@ -1,0 +1,51 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Sign In – iCaseHub{% endblock %}
+
+{% block content %}
+<div class="container auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      </div>
+      <h1 style="font-size: 1.6rem; font-weight: 800;">Welcome Back</h1>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 4px;">Sign in to your iCaseHub account to view orders & wishlist.</p>
+    </div>
+
+    <!-- Local demo account note -->
+    <div style="background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: var(--radius-md); padding: 12px; margin-bottom: 20px; font-size: 0.85rem; color: var(--primary-hover);">
+      <strong>Local demo:</strong> the sample customer account is available after running the seed command with DEBUG enabled. Create staff accounts with Django's <code>createsuperuser</code> command.
+    </div>
+
+    <form method="POST" action="{% url 'store:login' %}">
+      {% csrf_token %}
+
+      {% if form.errors %}
+        <div class="alert alert-danger">
+          Invalid username or password. Please try again.
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top: 8px;">
+        Sign In
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border-light); font-size: 0.9rem; color: var(--text-muted);">
+      Don't have an account? <a href="{% url 'store:register' %}" style="color: var(--primary); font-weight: 700;">Create Account</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

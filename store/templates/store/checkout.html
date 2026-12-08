@@ -1,0 +1,269 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Checkout – iCaseHub{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 36px; padding-bottom: 60px;">
+  <!-- Breadcrumb -->
+  <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
+    <a href="{% url 'store:home' %}">Home</a> &rsaquo;
+    <a href="{% url 'store:cart' %}">Cart</a> &rsaquo;
+    <span>Checkout</span>
+  </div>
+
+  <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 28px;">Checkout & Shipping</h1>
+
+  <div class="checkout-layout">
+    <!-- Left: Shipping & Payment Details Form -->
+    <div class="checkout-form-card">
+      <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 20px; border-bottom: 1px solid var(--border-light); padding-bottom: 10px;">
+        1. Shipping Address
+      </h2>
+
+      <form method="POST" action="{% url 'store:checkout' %}" id="checkoutForm">
+        {% csrf_token %}
+
+        {% if form.errors %}
+          <div class="alert alert-danger">
+            Please correct the highlighted errors below.
+          </div>
+        {% endif %}
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label" for="{{ form.full_name.id_for_label }}">Full Name *</label>
+            {{ form.full_name }}
+            {{ form.full_name.errors }}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="{{ form.phone.id_for_label }}">Phone Number *</label>
+            {{ form.phone }}
+            {{ form.phone.errors }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.email.id_for_label }}">Email Address (for order tracking) *</label>
+          {{ form.email }}
+          {{ form.email.errors }}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.address.id_for_label }}">Delivery Address *</label>
+          {{ form.address }}
+          {{ form.address.errors }}
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;">
+          <div class="form-group">
+            <label class="form-label" for="{{ form.city.id_for_label }}">City *</label>
+            {{ form.city }}
+            {{ form.city.errors }}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="{{ form.state.id_for_label }}">State *</label>
+            {{ form.state }}
+            {{ form.state.errors }}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="{{ form.pincode.id_for_label }}">PIN Code *</label>
+            {{ form.pincode }}
+            {{ form.pincode.errors }}
+          </div>
+        </div>
+
+        <!-- Payment Method Selection -->
+        <div style="margin-top: 28px;">
+          <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 16px; border-bottom: 1px solid var(--border-light); padding-bottom: 10px;">
+            2. Payment Method
+          </h2>
+
+          <div class="payment-method-options">
+            <label class="payment-method-option is-selected" data-payment-choice>
+              <input type="radio" name="payment_method" value="COD" checked>
+              <span class="payment-method-copy">
+                <strong>Cash on Delivery (COD)</strong>
+                <span>
+                  Pay in cash or UPI directly when your iPhone case is delivered to your doorstep.
+                </span>
+              </span>
+            </label>
+
+            <label class="payment-method-option" data-payment-choice>
+              <input type="radio" name="payment_method" value="ONLINE">
+              <span class="payment-method-copy">
+                <strong>UPI Payment Preview</strong>
+                <span>Select a UPI app to preview this checkout flow. No payment will be processed.</span>
+              </span>
+            </label>
+          </div>
+
+          <section class="upi-checkout-panel" id="upiCheckoutPanel" aria-labelledby="upiHeading" hidden>
+            <h3 id="upiHeading">Choose a UPI app</h3>
+            <div class="upi-app-options" role="group" aria-label="Choose a UPI app">
+              <label class="upi-app-option is-selected" data-upi-choice>
+                <input type="radio" name="upi_app" value="gpay" checked>
+                <span class="upi-app-logo gpay-logo" aria-hidden="true">G</span>
+                <span class="upi-app-copy"><strong>Google Pay</strong><span>Pay with GPay</span></span>
+              </label>
+              <label class="upi-app-option" data-upi-choice>
+                <input type="radio" name="upi_app" value="phonepe">
+                <span class="upi-app-logo phonepe-logo" aria-hidden="true">P</span>
+                <span class="upi-app-copy"><strong>PhonePe</strong><span>Pay with PhonePe</span></span>
+              </label>
+              <label class="upi-app-option" data-upi-choice>
+                <input type="radio" name="upi_app" value="amazon">
+                <span class="upi-app-logo amazon-logo" aria-hidden="true">amazon<span>pay</span></span>
+                <span class="upi-app-copy"><strong>Amazon Pay</strong><span>Pay with Amazon</span></span>
+              </label>
+            </div>
+
+            <p class="upi-demo-notice" id="upiDemoNotice" role="status">
+              Google Pay selected. This checkout preview will not open a payment app or process a UPI payment.
+            </p>
+
+            <div class="upi-qr-section">
+              <h3>Order QR Code</h3>
+              <div class="upi-demo-qr" role="img" aria-label="Decorative demo QR preview. It cannot be scanned to make a payment.">
+                <svg viewBox="0 0 29 29" aria-hidden="true" focusable="false">
+                  <rect width="29" height="29" fill="#fff"/>
+                  <g id="upiQrPattern" aria-hidden="true"></g>
+                </svg>
+              </div>
+              <script>
+                (function () {
+                  const qrGroup = document.getElementById('upiQrPattern');
+                  if (!qrGroup) return;
+
+                  const size = 29;
+                  const cells = Array.from({ length: size }, () => Array(size).fill(0));
+
+                  const addFinder = (startX, startY) => {
+                    for (let y = 0; y < 7; y += 1) {
+                      for (let x = 0; x < 7; x += 1) {
+                        const border = x === 0 || x === 6 || y === 0 || y === 6;
+                        const center = x >= 2 && x <= 4 && y >= 2 && y <= 4;
+                        if (border || center) {
+                          cells[startY + y][startX + x] = 1;
+                        }
+                      }
+                    }
+                    for (let y = 1; y < 6; y += 1) {
+                      for (let x = 1; x < 6; x += 1) {
+                        if (x === 3 || y === 3) {
+                          cells[startY + y][startX + x] = 1;
+                        }
+                      }
+                    }
+                  };
+
+                  addFinder(0, 0);
+                  addFinder(22, 0);
+                  addFinder(0, 22);
+
+                  for (let y = 0; y < size; y += 1) {
+                    for (let x = 0; x < size; x += 1) {
+                      const reserved =
+                        (x < 7 && y < 7) ||
+                        (x >= 22 && y < 7) ||
+                        (x < 7 && y >= 22);
+
+                      if (reserved) continue;
+
+                      const timing = x === 6 || y === 6;
+                      const value =
+                        (x + y + (x * 3) + (y * 5)) % 5 === 0 ||
+                        ((x * 7 + y * 11) % 13 < 7 && !timing && (x + y) % 2 === 0) ||
+                        timing;
+
+                      if (value) {
+                        cells[y][x] = 1;
+                      }
+                    }
+                  }
+
+                  const rects = [];
+                  for (let y = 0; y < size; y += 1) {
+                    for (let x = 0; x < size; x += 1) {
+                      if (cells[y][x]) {
+                        rects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="#111"></rect>`);
+                      }
+                    }
+                  }
+
+                  qrGroup.innerHTML = rects.join('');
+                })();
+              </script>
+              <p>Demo preview only. This code does not request or accept a bank payment.</p>
+            </div>
+          </section>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block checkout-pay-button" id="placeOrderSubmitBtn">
+          <svg class="checkout-pay-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path></svg>
+          <span id="placeOrderButtonLabel" data-total="{{ cart.get_grand_total }}">Place Order (₹{{ cart.get_grand_total }})</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Right: Order Review Summary -->
+    <div>
+      <div class="summary-card">
+        <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 18px; border-bottom: 1px solid var(--border-light); padding-bottom: 10px;">
+          Order Review
+        </h3>
+
+        <!-- Compact Item List -->
+        <div style="max-height: 280px; overflow-y: auto; margin-bottom: 18px; padding-right: 6px;">
+          {% for item in cart %}
+            <div style="display: flex; gap: 12px; margin-bottom: 14px; align-items: center;">
+              {% if item.product.image %}
+                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="width: 50px; height: 50px; object-fit: contain; background: var(--bg-subtle); border-radius: var(--radius-sm); padding: 4px;">
+              {% endif %}
+              <div style="flex: 1;">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--dark);">{{ item.product.name }}</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">{{ item.product.iphone_model.name }} &times; {{ item.quantity }}</div>
+              </div>
+              <div style="font-weight: 700; font-size: 0.92rem; color: var(--dark);">
+                ₹{{ item.total_price }}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>₹{{ cart.get_subtotal }}</span>
+        </div>
+
+        {% if cart.get_total_savings > 0 %}
+          <div class="summary-row" style="color: var(--primary);">
+            <span>Discount Savings</span>
+            <span style="font-weight: 700;">-₹{{ cart.get_total_savings }}</span>
+          </div>
+        {% endif %}
+
+        <div class="summary-row">
+          <span>Delivery</span>
+          <span>
+            {% if cart.get_shipping_charge == 0 %}
+              <strong style="color: var(--success);">FREE</strong>
+            {% else %}
+              ₹{{ cart.get_shipping_charge }}
+            {% endif %}
+          </span>
+        </div>
+
+        <div class="summary-row total-row">
+          <span>Grand Total</span>
+          <span style="color: var(--primary);">₹{{ cart.get_grand_total }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

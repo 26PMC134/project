@@ -1,0 +1,79 @@
+{% load i18n %}
+<button class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar" aria-label="{% translate 'Toggle navigation' %}"></button>
+<nav class="sticky" id="nav-sidebar" aria-label="{% translate 'Sidebar' %}">
+  <input type="search" id="nav-filter"
+         placeholder="{% translate 'Start typing to filter…' %}"
+         aria-label="{% translate 'Filter navigation items' %}">
+  <section class="store-sidebar-group" aria-label="Workspace">
+    <div class="store-sidebar-heading">WORKSPACE</div>
+    <a class="store-nav-link{% if request.resolver_match.view_name == 'admin:index' %} store-nav-active{% endif %}" href="{% url 'admin:index' %}">
+      <span class="store-nav-icon" aria-hidden="true">▦</span>
+      <span>Dashboard</span>
+    </a>
+  </section>
+
+  <section class="store-sidebar-group" aria-label="Commerce">
+    <div class="store-sidebar-heading">COMMERCE</div>
+    {% if perms.store.view_product %}
+      <a class="store-nav-link{% if 'store_product' in request.resolver_match.url_name and not request.GET.stock_level %} store-nav-active{% endif %}" href="{% url 'admin:store_product_changelist' %}">
+        <span class="store-nav-icon" aria-hidden="true">▧</span>
+        <span>Products</span>
+      </a>
+    {% endif %}
+    {% if perms.store.view_category %}
+      <a class="store-nav-link{% if 'store_category' in request.resolver_match.url_name %} store-nav-active{% endif %}" href="{% url 'admin:store_category_changelist' %}">
+        <span class="store-nav-icon" aria-hidden="true">◈</span>
+        <span>Categories</span>
+      </a>
+    {% endif %}
+    {% if perms.store.view_iphonemodel %}
+      <a class="store-nav-link{% if 'store_iphonemodel' in request.resolver_match.url_name %} store-nav-active{% endif %}" href="{% url 'admin:store_iphonemodel_changelist' %}">
+        <span class="store-nav-icon" aria-hidden="true">▣</span>
+        <span>iPhone models</span>
+      </a>
+    {% endif %}
+    {% if perms.store.view_product %}
+      <a class="store-nav-link{% if 'store_product' in request.resolver_match.url_name and request.GET.stock_level %} store-nav-active{% endif %}" href="{% url 'admin:store_product_changelist' %}?stock_level=low">
+        <span class="store-nav-icon" aria-hidden="true">▤</span>
+        <span>Inventory</span>
+      </a>
+    {% endif %}
+    {% if perms.store.view_order %}
+      <a class="store-nav-link{% if 'store_order' in request.resolver_match.url_name %} store-nav-active{% endif %}" href="{% url 'admin:store_order_changelist' %}">
+        <span class="store-nav-icon" aria-hidden="true">☷</span>
+        <span>Orders</span>
+      </a>
+      <a class="store-nav-link" href="{% url 'admin:index' %}#sales-overview">
+        <span class="store-nav-icon" aria-hidden="true">⌁</span>
+        <span>Sales reports</span>
+      </a>
+    {% endif %}
+    {% if perms.auth.view_user %}
+      <a class="store-nav-link{% if 'auth_user' in request.resolver_match.url_name %} store-nav-active{% endif %}" href="{% url 'admin:auth_user_changelist' %}">
+        <span class="store-nav-icon" aria-hidden="true">♙</span>
+        <span>Customers</span>
+      </a>
+    {% endif %}
+    {% if perms.store.view_contactinquiry %}
+      <a class="store-nav-link{% if 'store_contactinquiry' in request.resolver_match.url_name %} store-nav-active{% endif %}" href="{% url 'admin:store_contactinquiry_changelist' %}">
+        <span class="store-nav-icon" aria-hidden="true">✉</span>
+        <span>Inquiries</span>
+      </a>
+    {% endif %}
+  </section>
+
+  <section class="store-sidebar-group" aria-label="Account">
+    <div class="store-sidebar-heading">ACCOUNT</div>
+    <a class="store-nav-link" href="{{ admin_profile_url }}">
+      <span class="store-nav-icon" aria-hidden="true">⚙</span>
+      <span>Admin profile</span>
+    </a>
+    <form class="store-sidebar-logout-form" method="post" action="{% url 'admin:logout' %}">
+      {% csrf_token %}
+      <button class="store-nav-link store-nav-logout" type="submit">
+        <span class="store-nav-icon" aria-hidden="true">↪</span>
+        <span>Log out</span>
+      </button>
+    </form>
+  </section>
+</nav>

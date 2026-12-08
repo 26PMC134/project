@@ -1,0 +1,99 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed #{{ order.order_number }} – iCaseHub{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 60px; max-width: 800px;">
+  <!-- Success Badge Card -->
+  <div style="background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-xl); padding: 40px; text-align: center; box-shadow: var(--shadow-md); margin-bottom: 30px;">
+    <div style="width: 72px; height: 72px; border-radius: var(--radius-pill); background: var(--success-light); color: var(--success); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    </div>
+
+    <span class="section-tag" style="background: var(--success-light); color: #065f46; border-color: #a7f3d0;">
+      Order Placed Successfully!
+    </span>
+    <h1 style="font-size: 2.2rem; font-weight: 800; margin: 12px 0 8px;">Thank You for Your Order</h1>
+    <p style="color: var(--text-muted); font-size: 1.05rem;">
+      Your order reference number is: <strong style="color: var(--primary);">#{{ order.order_number }}</strong>
+    </p>
+    <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 4px;">
+      We have sent an order receipt confirmation to <strong>{{ order.email }}</strong>.
+    </p>
+
+    <!-- Quick Actions -->
+    <div style="display: flex; justify-content: center; gap: 14px; margin-top: 28px; flex-wrap: wrap;">
+      <a href="{% url 'store:orders' %}" class="btn btn-primary">
+        View My Orders
+      </a>
+      <a href="{% url 'store:products' %}" class="btn btn-outline">
+        Continue Shopping
+      </a>
+      <button onclick="window.print()" class="btn btn-dark">
+        🖨️ Print Receipt
+      </button>
+    </div>
+  </div>
+
+  <!-- Order Receipt Breakdown -->
+  <div style="background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow-sm);">
+    <h3 style="font-size: 1.2rem; font-weight: 700; border-bottom: 1px solid var(--border-light); padding-bottom: 12px; margin-bottom: 20px;">
+      Order Details
+    </h3>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+      <div>
+        <h4 style="font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;">Delivery Address</h4>
+        <div style="font-weight: 700; color: var(--dark);">{{ order.full_name }}</div>
+        <div style="font-size: 0.9rem; color: var(--text-main); margin-top: 4px;">{{ order.address }}</div>
+        <div style="font-size: 0.9rem; color: var(--text-main);">{{ order.city }}, {{ order.state }} – {{ order.pincode }}</div>
+        <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 4px;">Phone: {{ order.phone }}</div>
+      </div>
+
+      <div>
+        <h4 style="font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;">Payment & Status</h4>
+        <div>Method: <strong>{{ order.get_payment_method_display }}</strong></div>
+        <div style="margin-top: 4px;">Payment Status: 
+          <span class="payment-badge {% if order.payment_status == 'PAID' %}paid{% else %}pending{% endif %}">
+            {{ order.get_payment_status_display }}
+          </span>
+        </div>
+        <div style="margin-top: 6px;">Order Status: 
+          <span style="display: inline-block; padding: 2px 8px; border-radius: var(--radius-pill); font-size: 0.8rem; font-weight: 700; background: var(--primary-light); color: var(--primary);">
+            {{ order.get_order_status_display }}
+          </span>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 6px;">
+          Placed on: {{ order.created_at|date:"M d, Y - h:i A" }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Items Table -->
+    <h4 style="font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px;">Items Ordered</h4>
+    <div style="border: 1px solid var(--border-light); border-radius: var(--radius-md); overflow: hidden; margin-bottom: 20px;">
+      {% for item in order.items.all %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle);">
+          <div>
+            <strong style="color: var(--dark);">{{ item.product_name }}</strong>
+            <div style="font-size: 0.82rem; color: var(--text-muted);">{{ item.iphone_model_name }} &bull; Qty: {{ item.quantity }} &times; ₹{{ item.price }}</div>
+          </div>
+          <div style="font-weight: 800; color: var(--dark);">
+            ₹{{ item.subtotal }}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div style="display: flex; justify-content: flex-end;">
+      <div style="width: 250px;">
+        <div class="summary-row total-row" style="margin: 0; padding: 0; border: none;">
+          <span>Total Paid</span>
+          <span style="color: var(--primary); font-size: 1.4rem;">₹{{ order.total_amount }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,218 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} – {{ product.iphone_model.name }} Back Case | iCaseHub{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 24px; padding-bottom: 60px;">
+  <!-- Breadcrumb -->
+  <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 24px;">
+    <a href="{% url 'store:home' %}">Home</a> &rsaquo;
+    <a href="{% url 'store:products' %}">iPhone Cases</a> &rsaquo;
+    <a href="{% url 'store:category_products' product.category.slug %}">{{ product.category.name }}</a> &rsaquo;
+    <span>{{ product.name }}</span>
+  </div>
+
+  <!-- Product Detail Showcase Grid -->
+  <div class="detail-layout">
+    <!-- Left: Gallery / Showcase Image -->
+    <div class="detail-gallery">
+      {% if gallery_images %}
+        <div class="detail-gallery-stage">
+          <button type="button" class="detail-image-open" data-gallery-open data-hover-zoom aria-label="Hover to see a detailed zoom beside the image, or click to open {{ product.name }}">
+            <img src="{{ gallery_images.0.url }}" alt="{{ gallery_images.0.alt_text }}" class="detail-main-img" id="mainProductImg">
+            <span class="detail-image-zoom-selection" data-hover-zoom-selection aria-hidden="true">
+            </span>
+            <span class="detail-image-zoom-hint">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4M11 8v6M8 11h6"></path>
+              </svg>
+              Hover to zoom · click to view
+            </span>
+          </button>
+          <div class="detail-image-zoom-panel" data-hover-zoom-panel aria-hidden="true"></div>
+        </div>
+        {% if gallery_images|length > 1 %}
+          <div class="detail-gallery-thumbnails" aria-label="Choose product image">
+            {% for gallery_image in gallery_images %}
+              <button type="button" class="detail-gallery-thumbnail{% if forloop.first %} is-active{% endif %}" data-gallery-index="{{ forloop.counter0 }}" aria-label="Show image {{ forloop.counter }} of {{ gallery_images|length }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+                <img src="{{ gallery_image.url }}" alt="">
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <div class="detail-gallery-sources" hidden>
+          {% for gallery_image in gallery_images %}
+            <img src="{{ gallery_image.url }}" alt="{{ gallery_image.alt_text }}" data-gallery-source>
+          {% endfor %}
+        </div>
+        <dialog class="product-lightbox" data-product-lightbox aria-label="Product image viewer">
+          <div class="product-lightbox-panel">
+            <button type="button" class="lightbox-close" data-gallery-close aria-label="Close image viewer">&times;</button>
+            <button type="button" class="lightbox-arrow lightbox-arrow-prev" data-gallery-prev aria-label="Previous image">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+            </button>
+            <img class="product-lightbox-image" data-lightbox-image alt="{{ product.name }}">
+            <button type="button" class="lightbox-arrow lightbox-arrow-next" data-gallery-next aria-label="Next image">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </button>
+            <div class="lightbox-caption">
+              <span>{{ product.name }}</span>
+              <span data-gallery-counter></span>
+            </div>
+          </div>
+        </dialog>
+      {% else %}
+        <div style="height: 380px; display: flex; align-items: center; justify-content: center; background: var(--bg-subtle); border-radius: var(--radius-lg);">
+          No Image Available
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Right: Product Specifications & Purchase Controls -->
+    <div class="detail-info">
+      <div class="detail-badge-row">
+        <span class="section-tag" style="margin: 0;">{{ product.category.name }}</span>
+        {% if product.discount_percentage > 0 %}
+          <span class="badge-discount" style="font-size: 0.8rem; padding: 4px 10px;">{{ product.discount_percentage }}% OFF</span>
+        {% endif %}
+      </div>
+
+      <h1 class="detail-title">{{ product.name }}</h1>
+
+      <div class="detail-model-compat">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="2" width="14" height="20" rx="3"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+        <span>Compatible exclusively with <strong>{{ product.iphone_model.name }}</strong> ({{ product.iphone_model.series }})</span>
+      </div>
+
+      <!-- Pricing Box -->
+      <div class="detail-pricing-box">
+        <span class="detail-price-main">₹{{ product.final_price }}</span>
+        {% if product.discount_price and product.discount_price < product.price %}
+          <span class="detail-price-original">₹{{ product.price }}</span>
+          <span class="detail-save-pill">You save ₹{{ product.savings_amount|floatformat:0 }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Stock Status -->
+      <div class="stock-status {% if product.is_in_stock %}stock-in{% else %}stock-out{% endif %}">
+        <span class="stock-dot"></span>
+        {% if product.is_in_stock %}
+          In Stock ({{ product.stock }} units ready to dispatch)
+        {% else %}
+          Currently Out of Stock
+        {% endif %}
+      </div>
+
+      <!-- Product Description -->
+      <div class="detail-description">
+        <p>{{ product.description }}</p>
+      </div>
+
+      <!-- Add to Cart & Buy Now Form -->
+      {% if product.is_in_stock %}
+        <form action="{% url 'store:cart_add' product.id %}" method="POST" id="addToCartForm">
+          {% csrf_token %}
+
+          <!-- Quantity Selector -->
+          <div class="qty-control-row">
+            <label style="font-weight: 700; font-size: 0.9rem; color: var(--dark);">Quantity:</label>
+            <div class="qty-selector qty-control-group">
+              <button type="button" class="qty-btn qty-btn-minus" aria-label="Decrease quantity">&minus;</button>
+              <input type="number" name="quantity" class="qty-input" value="1" min="1" max="{{ product.stock }}" readonly>
+              <button type="button" class="qty-btn qty-btn-plus" aria-label="Increase quantity">&plus;</button>
+            </div>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">Max {{ product.stock }} per order</span>
+          </div>
+
+          <!-- Buttons Row -->
+          <div class="detail-actions-row">
+            <button type="submit" class="btn btn-primary btn-lg" id="detailAddToCartBtn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+              Add to Cart
+            </button>
+
+            <!-- Buy Now Button (auto-redirects to checkout) -->
+            <button type="submit" name="buy_now" value="true" class="btn btn-dark btn-lg" id="detailBuyNowBtn">
+              Buy Now
+            </button>
+
+            <!-- Wishlist Button -->
+            {% if user.is_authenticated %}
+              <button type="submit" formaction="{% url 'store:wishlist_toggle' product.id %}" formmethod="POST" class="btn btn-outline" style="padding: 12px 18px;" title="Save to Wishlist">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="{% if is_in_wishlist %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" class="{% if is_in_wishlist %}text-danger{% endif %}">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+            {% else %}
+              <a href="{% url 'store:login' %}?next={{ request.path }}" class="btn btn-outline" style="padding: 12px 18px;" title="Sign in to save">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </a>
+            {% endif %}
+          </div>
+        </form>
+      {% else %}
+        <div class="alert alert-warning" style="margin-bottom: 24px;">
+          Sorry, this product is currently out of stock. Check back soon or explore other models.
+        </div>
+      {% endif %}
+
+      <!-- Reassurance Policies -->
+      <div class="policy-list">
+        <div class="policy-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+          <div>
+            <strong>Delivery details</strong>
+            <div style="color: var(--text-muted);">Review delivery options during checkout.</div>
+          </div>
+        </div>
+
+        <div class="policy-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <div>
+            <strong>Order tracking</strong>
+            <div style="color: var(--text-muted);">Review your order from your account.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Cases Showcase -->
+  {% if related_products %}
+    <div style="margin-top: 60px; padding-top: 40px; border-top: 1px solid var(--border-light);">
+      <div class="section-title-wrap" style="text-align: left; margin-bottom: 24px;">
+        <span class="section-tag">You Might Also Like</span>
+        <h2 class="section-title">Related iPhone Cases</h2>
+      </div>
+
+      <div class="products-grid">
+        {% for rel in related_products %}
+          <div class="product-card">
+            <a href="{% url 'store:product_detail' rel.slug %}" class="product-thumb">
+              {% if rel.image %}
+                <img src="{{ rel.image.url }}" alt="{{ rel.name }}" loading="lazy">
+              {% endif %}
+            </a>
+            <div class="product-content">
+              <span class="product-category-tag">{{ rel.category.name }}</span>
+              <h3 class="product-name">
+                <a href="{% url 'store:product_detail' rel.slug %}">{{ rel.name }}</a>
+              </h3>
+              <div class="product-model-compat">{{ rel.iphone_model.name }}</div>
+              <div class="product-pricing">
+                <span class="price-current">₹{{ rel.final_price }}</span>
+              </div>
+              <a href="{% url 'store:product_detail' rel.slug %}" class="btn btn-outline-primary btn-sm btn-block">
+                View Details
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

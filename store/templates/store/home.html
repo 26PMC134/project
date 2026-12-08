@@ -1,0 +1,447 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}iCaseHub – Premium Back Cases Exclusively for Apple iPhone{% endblock %}
+
+{% block content %}
+<!-- SECTION 1: APPLE KEYNOTE LUXURY HERO SECTION -->
+<section class="hero-section-apple">
+  <div class="hero-ambient-glow"></div>
+  <div class="hero-radial-dots"></div>
+  <!-- Floating Particles -->
+  <div class="hero-particles" id="heroParticles"></div>
+
+  <div class="container" style="position: relative; z-index: 10;">
+    <div class="hero-grid-apple">
+      <!-- Left: Headline & Actions -->
+      <div class="hero-content-col">
+        <div class="hero-pill-badge">
+          <span class="hero-pill-mark" aria-hidden="true">i</span>
+          <span>Cases, considered for iPhone</span>
+        </div>
+
+        <h1 class="hero-headline-apple">
+          <span>Made for your iPhone.</span><br>
+          <span class="text-gradient-teal">Everyday, elevated.</span>
+        </h1>
+
+        <p class="hero-lead-apple">
+          Find a case that feels like yours. Browse carefully selected designs by iPhone model, compare the details, and choose the protection that suits your everyday.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="hero-btn-row">
+          <a href="{% url 'store:products' %}" class="btn btn-primary-apple btn-lg magnetic-btn" id="shopBtn">
+            <span>Shop iPhone Cases</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </a>
+          <a href="#modelsSection" class="btn btn-glass-apple btn-lg magnetic-btn" id="exploreBtn">
+            <span>Explore by iPhone Model</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+        </div>
+
+        <!-- Store highlights -->
+        <div class="hero-trust-badges">
+          <div class="trust-badge-item">
+            <div class="trust-badge-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <span>Model-specific fit</span>
+          </div>
+          <div class="trust-badge-item">
+            <div class="trust-badge-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+            </div>
+            <span>Multiple case styles</span>
+          </div>
+          <div class="trust-badge-item">
+            <div class="trust-badge-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <span>Simple online ordering</span>
+          </div>
+        </div>
+
+        <!-- Animated Stats Counter Row -->
+        <div class="hero-stats-row">
+          <div class="hero-stat-item">
+            <span class="hero-stat-number" data-target="{{ product_count }}" id="statProducts">{{ product_count }}</span>
+            <span class="hero-stat-label">Cases in stock</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-number" data-target="{{ model_count }}" id="statModels">{{ model_count }}</span>
+            <span class="hero-stat-label">iPhone models</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-number" data-target="{{ category_count }}" id="statCategories">{{ category_count }}</span>
+            <span class="hero-stat-label">Case categories</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Interactive Apple Case Showcase Card -->
+      <div class="hero-showcase-col">
+        <div style="position: relative; display: flex; justify-content: center;">
+          <!-- Orbit Ring -->
+          <div class="showcase-orbit-ring"></div>
+          <div class="apple-showcase-card" id="appleShowcaseCard">
+            <div class="card-glass-reflection"></div>
+            <div class="showcase-top-tag">
+              <span>FEATURED CASE</span>
+            </div>
+
+            <!-- Product Image Box -->
+            <div class="showcase-img-box" id="showcaseImgContainer">
+              {% if featured_products.0.image %}
+                <img src="{{ featured_products.0.image.url }}" alt="{{ featured_products.0.name }}" id="showcaseCaseImg" class="showcase-case-img">
+              {% else %}
+                <div style="height: 280px; display: flex; align-items: center; justify-content: center; color: #fff;">
+                  <strong>iCaseHub Pro</strong>
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Showcase Footer Info -->
+            <div class="showcase-card-footer">
+              <div>
+                <h3 class="showcase-item-title" id="showcaseTitle">{{ featured_products.0.name|default:"MagSafe Pure Clear Armor Case" }}</h3>
+                <div class="showcase-item-model" id="showcaseModel">{{ featured_products.0.iphone_model.name|default:"Explore the collection" }}</div>
+              </div>
+              <div style="text-align: right;">
+                <div class="showcase-item-price" id="showcasePrice">₹{{ featured_products.0.final_price|default:"999" }}</div>
+                <a href="{% if featured_products.0 %}{% url 'store:product_detail' featured_products.0.slug %}{% else %}{% url 'store:products' %}{% endif %}" class="btn btn-sm btn-primary-apple" style="padding: 6px 14px; font-size: 0.82rem;">
+                  View Details
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll Indicator -->
+  <div class="hero-scroll-indicator">
+    <div class="hero-scroll-mouse">
+      <div class="hero-scroll-wheel"></div>
+    </div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- SECTION 2: SHOP BY iPHONE SERIES -->
+<section class="models-section" id="modelsSection">
+  <div class="container">
+    <div class="section-title-wrap reveal">
+      <span class="section-tag">Find your fit</span>
+      <h2 class="section-title section-title-animated">SHOP BY iPHONE SERIES</h2>
+      <p class="section-subtitle">
+        Explore available case designs across iPhone 11–17 generations, then choose the exact compatible model.
+      </p>
+    </div>
+
+    <div class="series-showcase-grid reveal-stagger">
+      {% for series_card in iphone_series_cards %}
+        <a href="{% url 'store:products' %}?series={{ series_card.series|urlencode }}" class="series-showcase-card">
+          <div class="model-card-image">
+            <img src="{{ series_card.product.image.url }}" alt="{{ series_card.product.name }} for {{ series_card.product.iphone_model.name }}" loading="lazy">
+            <span class="series-showcase-count">{{ series_card.product_count }} cases</span>
+          </div>
+          <div class="series-showcase-copy">
+            <span class="product-category-tag">{{ series_card.series }}</span>
+            <h3>Cases for {{ series_card.series }}</h3>
+            <p>Product shown: {{ series_card.product.iphone_model.name }}</p>
+            <span class="series-showcase-link">Explore this series <span aria-hidden="true">&rarr;</span></span>
+          </div>
+        </a>
+      {% empty %}
+        <p class="section-subtitle">No iPhone case series are available right now.</p>
+      {% endfor %}
+    </div>
+    <div class="series-catalog-link">
+      <span>Looking for a specific model?</span>
+      <a href="{% url 'store:products' %}">Browse all cases and filter by exact iPhone model &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: SHOP BY CATEGORY -->
+<section class="categories-section">
+  <div class="container">
+    <div class="section-title-wrap reveal">
+      <span class="section-tag">Explore the collection</span>
+      <h2 class="section-title section-title-animated">SHOP BY CATEGORY</h2>
+      <p class="section-subtitle">
+        Browse {{ category_count }} case categories and find a finish that fits your style.
+      </p>
+    </div>
+
+    <div class="categories-grid reveal-stagger">
+      {% for cat in categories %}
+        <a href="{% url 'store:category_products' cat.slug %}" class="category-card">
+          <div class="category-icon-wrapper">
+            {% if "Silicone" in cat.name %}
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/><path d="M12 6a6 6 0 0 0-6 6"/></svg>
+            {% elif "Transparent" in cat.name %}
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            {% elif "MagSafe" in cat.name %}
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/></svg>
+            {% elif "Leather" in cat.name %}
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            {% elif "Shockproof" in cat.name %}
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            {% elif "Premium" in cat.name %}
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            {% elif "Slim" in cat.name %}
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><polyline points="19 15 12 22 5 15"/><polyline points="19 9 12 2 5 9"/></svg>
+            {% else %}
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
+            {% endif %}
+          </div>
+          <h3 class="category-card-name">{{ cat.name }}</h3>
+          <p class="category-card-count">{{ cat.num_products|default:"Many" }} Designs Available</p>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: FEATURED CASES -->
+<section class="products-section" id="featuredCases">
+  <div class="container">
+    <div class="section-title-wrap reveal">
+      <span class="section-tag">A few to get started</span>
+      <h2 class="section-title section-title-animated">FEATURED CASES</h2>
+      <p class="section-subtitle">
+        Browse the current selection of cases, with compatibility and pricing shown up front.
+      </p>
+    </div>
+
+    <div class="products-grid reveal-stagger">
+      {% for product in featured_products %}
+        <div class="product-card">
+          <!-- Badges -->
+          <div class="product-badge-wrap">
+            {% if product.discount_percentage > 0 %}
+              <span class="badge-discount">{{ product.discount_percentage }}% OFF</span>
+            {% endif %}
+            {% if product.is_featured %}
+              <span class="badge-featured">Featured</span>
+            {% endif %}
+          </div>
+
+          <!-- Wishlist Toggle -->
+          {% if user.is_authenticated %}
+            <form action="{% url 'store:wishlist_toggle' product.id %}" method="POST" style="margin: 0;">
+              {% csrf_token %}
+              <button type="submit" class="product-wishlist-btn" title="Save to Wishlist">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+            </form>
+          {% else %}
+            <a href="{% url 'store:login' %}?next={{ request.path }}" class="product-wishlist-btn" title="Sign in to save">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </a>
+          {% endif %}
+
+          <!-- Thumbnail -->
+          <a href="{% url 'store:product_detail' product.slug %}" class="product-thumb">
+            {% if product.image %}
+              <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+            {% else %}
+              <div style="color: var(--text-muted); font-size: 0.85rem;">No Image</div>
+            {% endif %}
+          </a>
+
+          <!-- Details -->
+          <div class="product-content">
+            <span class="product-category-tag">{{ product.category.name }}</span>
+            <h3 class="product-name">
+              <a href="{% url 'store:product_detail' product.slug %}">{{ product.name }}</a>
+            </h3>
+            <div class="product-model-compat">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="2" width="14" height="20" rx="3"></rect></svg>
+              <span>{{ product.iphone_model.name }}</span>
+            </div>
+
+            <!-- Pricing -->
+            <div class="product-pricing">
+              <span class="price-current">₹{{ product.final_price }}</span>
+              {% if product.discount_price and product.discount_price < product.price %}
+                <span class="price-original">₹{{ product.price }}</span>
+              {% endif %}
+            </div>
+
+            <!-- Actions -->
+            <div class="product-card-actions">
+              <form action="{% url 'store:cart_add' product.id %}" method="POST" style="margin: 0;">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn btn-primary btn-sm btn-block" {% if not product.is_in_stock %}disabled{% endif %}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                  {% if product.is_in_stock %}Add to Cart{% else %}Out of Stock{% endif %}
+                </button>
+              </form>
+              <a href="{% url 'store:product_detail' product.slug %}" class="btn btn-outline btn-sm" title="View details">
+                Details
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div style="text-align: center; margin-top: 40px;">
+      <a href="{% url 'store:products' %}" class="btn btn-dark btn-lg">
+        View all {{ product_count }} iPhone cases &rarr;
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: WHY CHOOSE US -->
+<section class="features-banner">
+  <div class="container">
+    <div class="features-grid reveal-stagger">
+      <div class="feature-box">
+        <div class="feature-icon-circle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <h4>Choose your fit</h4>
+          <p>Browse products by the iPhone model they are listed for.</p>
+        </div>
+      </div>
+
+      <div class="feature-box">
+        <div class="feature-icon-circle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </div>
+        <div>
+          <h4>Secure Payments</h4>
+          <p>Choose Cash on Delivery or the clearly identified demo payment option at checkout.</p>
+        </div>
+      </div>
+
+      <div class="feature-box">
+        <div class="feature-icon-circle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+        </div>
+        <div>
+          <h4>Know what you are buying</h4>
+          <p>Review product images, compatibility, stock, and price before adding a case to your cart.</p>
+        </div>
+      </div>
+
+      <div class="feature-box">
+        <div class="feature-icon-circle">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>
+        </div>
+        <div>
+          <h4>Simple shopping</h4>
+          <p>Save favorites, manage your cart, and review your order from your account.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: PROMOTIONAL BANNER -->
+<section class="promo-section">
+  <div class="container">
+    <div class="promo-banner-apple">
+      <div class="promo-content">
+        <span class="promo-tag">A better fit starts here</span>
+        <h2 class="promo-title">Find your next everyday case</h2>
+        <p class="promo-desc">
+          Explore the collection and choose a case made for your iPhone model.
+        </p>
+        <a href="{% url 'store:products' %}" class="btn btn-primary-apple btn-lg">
+          Shop Now
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </a>
+      </div>
+      <div class="promo-apple-backdrop">
+        <div class="apple-monogram">&#63743;</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+  // Reveal content when it enters the viewport, with a visible fallback.
+  const revealEls = document.querySelectorAll('.reveal, .reveal-stagger');
+  if ('IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach(el => revealObserver.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('visible'));
+  }
+
+  // =====================================================
+  // Catalog counts reflect the current database values.
+  // =====================================================
+  function animateCounter(el, target, suffix) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const duration = 1800;
+    const startTime = performance.now();
+    function tick(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // ease-out-cubic
+      const current = Math.round(eased * target);
+      el.textContent = current.toLocaleString() + suffix;
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  const statsRow = document.querySelector('.hero-stats-row');
+  if (statsRow && 'IntersectionObserver' in window) {
+    const statsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          document.querySelectorAll('.hero-stat-number').forEach(el => {
+            const target = Number(el.dataset.target);
+            if (Number.isFinite(target)) animateCounter(el, target, '');
+          });
+          statsObserver.disconnect();
+        }
+      });
+    }, { threshold: 0.5 });
+    statsObserver.observe(statsRow);
+  }
+
+  // =====================================================
+  // 9. SMOOTH SCROLL for anchor links
+  // =====================================================
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        target.scrollIntoView({ behavior, block: 'start' });
+      }
+    });
+  });
+
+});
+</script>
+{% endblock %}

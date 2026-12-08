@@ -1,0 +1,37 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | iPhone Backcase Store{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'store/css/admin_polish.css' %}">
+{% endblock %}
+
+{% block extrabody %}
+  {{ block.super }}
+  <script src="{% static 'store/js/admin_dashboard.js' %}" defer></script>
+{% endblock %}
+
+{% block branding %}
+  <h1 id="site-name">
+    <a href="{% url 'admin:index' %}" aria-label="iPhone Backcase Store dashboard">
+      <span class="brand-mark" aria-hidden="true">i</span>
+      <span class="brand-copy">
+        <strong>iPhone Backcase Store</strong>
+        <small>STORE MANAGEMENT</small>
+      </span>
+    </a>
+  </h1>
+  {% if admin_inquiries_url %}
+    <a class="admin-notification-link" href="{{ admin_inquiries_url }}" aria-label="{{ admin_unresolved_inquiries_count }} unresolved contact inquiries">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+        <path d="M10 21h4"></path>
+      </svg>
+      {% if admin_unresolved_inquiries_count %}
+        <span class="admin-notification-count">{{ admin_unresolved_inquiries_count }}</span>
+      {% endif %}
+    </a>
+  {% endif %}
+{% endblock %}

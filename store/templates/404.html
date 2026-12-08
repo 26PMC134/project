@@ -1,0 +1,15 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Page Not Found – iCaseHub{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 80px 20px; text-align: center;">
+  <div style="font-size: 5rem; font-weight: 900; color: var(--primary); line-height: 1;">404</div>
+  <h1 style="font-size: 2rem; font-weight: 800; margin: 12px 0 8px;">Page Not Found</h1>
+  <p style="color: var(--text-muted); font-size: 1.05rem; max-width: 450px; margin: 0 auto 24px;">
+    The page or iPhone case you are looking for might have been moved, renamed, or is temporarily unavailable.
+  </p>
+  <a href="{% url 'store:home' %}" class="btn btn-primary btn-lg">Return to Homepage</a>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}About iCaseHub – Academic MCA Mini Project{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 70px; max-width: 900px;">
+  <!-- Header -->
+  <div class="section-title-wrap" style="text-align: left; margin-bottom: 30px;">
+    <span class="section-tag">Academic Project Overview</span>
+    <h1 class="section-title" style="font-size: 2.3rem;">About iCaseHub</h1>
+    <p class="section-subtitle" style="margin-left: 0; max-width: 750px;">
+      A full-stack e-commerce web application engineered exclusively for Apple iPhone back cases, created as an academic Master of Computer Applications (MCA) Mini Project.
+    </p>
+  </div>
+
+  <!-- Project Introduction Card -->
+  <div style="background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-xl); padding: 36px; margin-bottom: 30px; box-shadow: var(--shadow-sm);">
+    <h2 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 12px; color: var(--dark);">Project Mission & Objective</h2>
+    <p style="color: var(--text-main); line-height: 1.7; font-size: 1rem; margin-bottom: 16px;">
+      The primary objective of <strong>iCaseHub</strong> is to build a robust, scalable, and intuitive e-commerce platform dedicated solely to Apple iPhone users. Unlike general phone accessory portals, iCaseHub focuses 100% on the Apple ecosystem—supporting multiple generations from <strong>iPhone 11</strong> up to the latest <strong>iPhone 17 series</strong> with diverse case categories including Silicone, MagSafe, Leather, Transparent, and Military Shockproof cases.
+    </p>
+    <p style="color: var(--text-main); line-height: 1.7; font-size: 1rem;">
+      The application demonstrates practical software engineering competencies including Django's Model-View-Template (MVT) architecture, relational database management with SQLite and Django ORM, session-driven cart management, user authentication, and responsive mobile-first UI design.
+    </p>
+  </div>
+
+  <!-- Technical Stack Grid -->
+  <div style="margin-bottom: 36px;">
+    <h2 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 18px; color: var(--dark);">Technology Architecture</h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+      <div style="background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 24px;">
+        <div style="font-size: 0.8rem; font-weight: 700; color: var(--primary); text-transform: uppercase;">Backend Framework</div>
+        <h3 style="font-size: 1.2rem; margin: 6px 0 10px;">Python &amp; Django 6</h3>
+        <ul style="padding-left: 20px; color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
+          <li>Model-View-Template (MVT) separation</li>
+          <li>Django Object-Relational Mapper (ORM)</li>
+          <li>Built-in cryptographic password hashing</li>
+          <li>Session-based shopping cart mechanism</li>
+          <li>CSRF token protection on all state mutations</li>
+        </ul>
+      </div>
+
+      <div style="background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 24px;">
+        <div style="font-size: 0.8rem; font-weight: 700; color: var(--primary); text-transform: uppercase;">Frontend &amp; Styling</div>
+        <h3 style="font-size: 1.2rem; margin: 6px 0 10px;">HTML5, Modern CSS3 &amp; JS</h3>
+        <ul style="padding-left: 20px; color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
+          <li>Pure Vanilla CSS with custom design tokens</li>
+          <li>Apple-inspired minimalist typography & layout</li>
+          <li>Mobile-responsive CSS Grid & Flexbox layouts</li>
+          <li>Vanilla JavaScript without heavy external frameworks</li>
+          <li>Accessible semantic markup & clean URLs</li>
+        </ul>
+      </div>
+
+      <div style="background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 24px;">
+        <div style="font-size: 0.8rem; font-weight: 700; color: var(--primary); text-transform: uppercase;">Database Layer</div>
+        <h3 style="font-size: 1.2rem; margin: 6px 0 10px;">SQLite &amp; Migrations</h3>
+        <ul style="padding-left: 20px; color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
+          <li>Relational schema with Foreign Key integrity</li>
+          <li>Normalized entities: Category, Model, Product, Order</li>
+          <li>Stock inventory tracking on order placement</li>
+          <li>Automated data seeding command (seed_data)</li>
+        </ul>
+      </div>
+
+      <div style="background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 24px;">
+        <div style="font-size: 0.8rem; font-weight: 700; color: var(--primary); text-transform: uppercase;">Administrative Interface</div>
+        <h3 style="font-size: 1.2rem; margin: 6px 0 10px;">Django Admin Portal</h3>
+        <ul style="padding-left: 20px; color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
+          <li>Role-based access separation (Staff/Customer)</li>
+          <li>Searchable, filterable catalog administration</li>
+          <li>Order status progression (Pending &rarr; Delivered)</li>
+          <li>Clean administrative dashboard</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Academic Viva Highlights Card -->
+  <div style="background: linear-gradient(135deg, var(--dark) 0%, #1e293b 100%); color: #ffffff; border-radius: var(--radius-xl); padding: 36px; box-shadow: var(--shadow-lg);">
+    <h2 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 12px; color: #ffffff;">Key Highlights for Project Viva</h2>
+    <p style="color: #94a3b8; line-height: 1.6; margin-bottom: 20px;">
+      This project was architected so that any student can systematically present and defend the entire web development lifecycle:
+    </p>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 0.9rem;">
+      <div style="background: rgba(255, 255, 255, 0.06); padding: 12px 16px; border-radius: var(--radius-md);">
+        <strong>1. MVT Pattern:</strong> Clear separation between Models (ORM), Views (Business Logic), and Templates (Presentation).
+      </div>
+      <div style="background: rgba(255, 255, 255, 0.06); padding: 12px 16px; border-radius: var(--radius-md);">
+        <strong>2. Session Cart:</strong> Cart storage without requiring forced user login, merging into order at checkout.
+      </div>
+      <div style="background: rgba(255, 255, 255, 0.06); padding: 12px 16px; border-radius: var(--radius-md);">
+        <strong>3. Inventory Management:</strong> Automatic stock deduction upon successful order submission.
+      </div>
+      <div style="background: rgba(255, 255, 255, 0.06); padding: 12px 16px; border-radius: var(--radius-md);">
+        <strong>4. Multi-Facet Filtering:</strong> Dynamic Q-lookups across model series, categories, and price ranges.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

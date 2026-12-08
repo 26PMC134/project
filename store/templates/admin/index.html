@@ -1,0 +1,214 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static humanize %}
+
+{% block title %}Dashboard | {{ site_title|default:_('Django site admin') }}{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard store-dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% include "admin/nav_sidebar.html" %}{% endblock %}
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+<div id="content-main" class="store-dashboard-main">
+  <header class="dashboard-welcome">
+    <div>
+      <p class="dashboard-eyebrow">IPHONE BACKCASE STORE / OVERVIEW</p>
+      <h1>Good {% now "H" as current_hour %}{% if current_hour < "12" %}morning{% elif current_hour < "18" %}afternoon{% else %}evening{% endif %}, {{ request.user.get_short_name|default:request.user.username }}</h1>
+      <p class="dashboard-subtitle">Your store operations at a glance.</p>
+    </div>
+    <div class="dashboard-date">{% now "l, d F Y" %}</div>
+  </header>
+
+  <section class="dashboard-stat-grid" aria-label="Store statistics">
+    {% if dashboard_total_products != None %}
+      <a class="dashboard-stat-card" href="{{ dashboard_products_url }}">
+        <span class="dashboard-stat-icon stat-blue" aria-hidden="true">▧</span>
+        <span class="dashboard-stat-label">Total products</span>
+        <strong class="dashboard-stat-value">{{ dashboard_total_products|intcomma }}</strong>
+        <span class="dashboard-stat-foot">Catalog items</span>
+      </a>
+    {% endif %}
+    {% if dashboard_total_orders != None %}
+      <a class="dashboard-stat-card" href="{{ dashboard_orders_url }}">
+        <span class="dashboard-stat-icon stat-violet" aria-hidden="true">☷</span>
+        <span class="dashboard-stat-label">Total orders</span>
+        <strong class="dashboard-stat-value">{{ dashboard_total_orders|intcomma }}</strong>
+        <span class="dashboard-stat-foot">All order records</span>
+      </a>
+      <a class="dashboard-stat-card" href="{{ dashboard_orders_url }}">
+        <span class="dashboard-stat-icon stat-amber" aria-hidden="true">◷</span>
+        <span class="dashboard-stat-label">Pending orders</span>
+        <strong class="dashboard-stat-value">{{ dashboard_pending_orders|intcomma }}</strong>
+        <span class="dashboard-stat-foot">Pending, confirmed or packed</span>
+      </a>
+      <div class="dashboard-stat-card">
+        <span class="dashboard-stat-icon stat-green" aria-hidden="true">₹</span>
+        <span class="dashboard-stat-label">Paid revenue</span>
+        <strong class="dashboard-stat-value">₹{{ dashboard_paid_revenue|floatformat:2|intcomma }}</strong>
+        <span class="dashboard-stat-foot">Paid orders, excluding cancellations</span>
+      </div>
+    {% endif %}
+    {% if dashboard_total_customers != None %}
+      <a class="dashboard-stat-card" href="{{ dashboard_customers_url }}">
+        <span class="dashboard-stat-icon stat-cyan" aria-hidden="true">♙</span>
+        <span class="dashboard-stat-label">Customers</span>
+        <strong class="dashboard-stat-value">{{ dashboard_total_customers|intcomma }}</strong>
+        <span class="dashboard-stat-foot">Non-staff accounts</span>
+      </a>
+    {% endif %}
+    {% if dashboard_low_stock_count != None %}
+      <a class="dashboard-stat-card {% if dashboard_low_stock_count %}dashboard-stat-alert{% endif %}" href="{{ dashboard_inventory_url }}">
+        <span class="dashboard-stat-icon stat-rose" aria-hidden="true">▤</span>
+        <span class="dashboard-stat-label">Low stock</span>
+        <strong class="dashboard-stat-value">{{ dashboard_low_stock_count|intcomma }}</strong>
+        <span class="dashboard-stat-foot">Available products with 1–5 left</span>
+      </a>
+    {% endif %}
+  </section>
+
+  {% if dashboard_total_orders != None %}
+    <section class="dashboard-main-grid">
+      <article class="dashboard-panel sales-panel" id="sales-overview">
+        <div class="dashboard-panel-heading">
+          <div>
+            <p class="dashboard-eyebrow">LAST 7 DAYS</p>
+            <h2>Sales overview</h2>
+            <p class="dashboard-panel-note">Order value by order date, excluding cancelled orders.</p>
+          </div>
+          <a class="dashboard-text-link" href="{{ dashboard_orders_url }}">View orders <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="sales-chart" role="img" aria-label="Order value by day over the last seven days">
+          {% for day in dashboard_sales_days %}
+            <div class="sales-chart-column" title="{{ day.date }}: ₹{{ day.total|floatformat:2 }} from {{ day.order_count }} order{{ day.order_count|pluralize }}">
+              <span class="sales-chart-value">
+                {% if day.total %}₹{{ day.total|floatformat:0|intcomma }}{% else %}—{% endif %}
+              </span>
+              <div class="sales-chart-track">
+                <div class="sales-chart-bar" style="height: {{ day.height }}%"></div>
+              </div>
+              <span class="sales-chart-day">{{ day.label }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </article>
+
+      <article class="dashboard-panel status-panel">
+        <div class="dashboard-panel-heading">
+          <div>
+            <p class="dashboard-eyebrow">FULFILLMENT</p>
+            <h2>Order status</h2>
+          </div>
+          <a class="dashboard-text-link" href="{{ dashboard_orders_url }}">Manage <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="status-summary-list">
+          {% for status in dashboard_order_statuses %}
+            <a class="status-summary-row" href="{{ dashboard_orders_url }}?order_status__exact={{ status.value }}">
+              <span class="status-summary-label"><i class="status-dot status-dot-{{ status.value|lower }}"></i>{{ status.label }}</span>
+              <strong>{{ status.count|intcomma }}</strong>
+            </a>
+          {% endfor %}
+        </div>
+      </article>
+    </section>
+
+    <section class="dashboard-lower-grid">
+      <article class="dashboard-panel recent-orders-panel">
+        <div class="dashboard-panel-heading">
+          <div>
+            <p class="dashboard-eyebrow">LATEST ACTIVITY</p>
+            <h2>Recent orders</h2>
+          </div>
+          <a class="dashboard-text-link" href="{{ dashboard_orders_url }}">All orders <span aria-hidden="true">→</span></a>
+        </div>
+        {% if dashboard_recent_orders %}
+          <div class="dashboard-table-wrap">
+            <table class="dashboard-table">
+              <thead>
+                <tr>
+                  <th scope="col">Order</th>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for order in dashboard_recent_orders %}
+                  <tr>
+                    <td><a class="dashboard-order-number" href="{% url 'admin:store_order_change' order.pk %}">#{{ order.order_number }}</a></td>
+                    <td>
+                      <span class="dashboard-customer-name">{{ order.full_name }}</span>
+                      <span class="dashboard-customer-email">{{ order.email }}</span>
+                    </td>
+                    <td>{{ order.created_at|date:"d M Y" }}</td>
+                    <td class="dashboard-order-total">₹{{ order.total_amount|floatformat:2|intcomma }}</td>
+                    <td><span class="dashboard-status-badge status-{{ order.order_status|lower }}">{{ order.get_order_status_display }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="dashboard-empty-state"><span aria-hidden="true">☷</span><strong>No orders yet</strong><p>Orders will appear here when customers check out.</p></div>
+        {% endif %}
+      </article>
+
+      {% if dashboard_total_products != None %}
+        <article class="dashboard-panel top-products-panel">
+          <div class="dashboard-panel-heading">
+            <div>
+              <p class="dashboard-eyebrow">CATALOG PERFORMANCE</p>
+              <h2>Top-selling products</h2>
+            </div>
+            <a class="dashboard-text-link" href="{{ dashboard_products_url }}">Products <span aria-hidden="true">→</span></a>
+          </div>
+          {% if dashboard_top_products %}
+            <ol class="top-products-list">
+              {% for product in dashboard_top_products %}
+                <li>
+                  <span class="top-product-rank">{{ forloop.counter|stringformat:"02d" }}</span>
+                  <span class="top-product-details">
+                    <a href="{% url 'admin:store_product_change' product.product_id %}">{{ product.product__name }}</a>
+                    <small>{{ product.product__iphone_model__name }} · {{ product.units_sold }} sold</small>
+                  </span>
+                  <strong>₹{{ product.sales_value|floatformat:0|intcomma }}</strong>
+                </li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <div class="dashboard-empty-state"><span aria-hidden="true">▧</span><strong>No sales data yet</strong><p>Completed orders will build this list.</p></div>
+          {% endif %}
+        </article>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if dashboard_low_stock_count != None %}
+    <section class="dashboard-panel inventory-panel">
+      <div class="dashboard-panel-heading">
+        <div>
+          <p class="dashboard-eyebrow">INVENTORY ATTENTION</p>
+          <h2>Low-stock products</h2>
+        </div>
+        <a class="dashboard-text-link" href="{{ dashboard_inventory_url }}">Manage inventory <span aria-hidden="true">→</span></a>
+      </div>
+      {% if dashboard_low_stock_items %}
+        <div class="low-stock-grid">
+          {% for product in dashboard_low_stock_items %}
+            <a class="low-stock-item" href="{% url 'admin:store_product_change' product.pk %}">
+              {% if product.image %}
+                <img src="{{ product.image.url }}" alt="" loading="lazy">
+              {% else %}
+                <span class="low-stock-placeholder" aria-hidden="true">▧</span>
+              {% endif %}
+              <span class="low-stock-product-name">{{ product.name }}<small>{{ product.iphone_model.name }} · {{ product.category.name }}</small></span>
+              <span class="low-stock-quantity">{{ product.stock }} left</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="dashboard-empty-state compact-empty-state"><strong>Inventory looks healthy</strong><p>No available products currently have five or fewer units.</p></div>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
